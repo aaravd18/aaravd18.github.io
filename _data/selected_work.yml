@@ -10,9 +10,7 @@
   url: /posts/expert-that-didnt-steer/
   label: "Post-Training"
   description: >-
-    Can a model learn to resist prompt injection without changing any of its weights?
-    I add a single security expert to a frozen mixture-of-experts model. It beats LoRA
-    with fewer trainable parameters, but works differently than I expected.
+    Can we leverage the modularity of MoEs to make LLMs more secure? I find that dedicated security experts outperform LoRA at a similar parameter budget and investigate why.
   links:
     - label: "Writeup"
       url: /posts/expert-that-didnt-steer/
@@ -24,7 +22,7 @@
   label: "Interpretability"
   description: >-
     What does a neural network actually learn when it learns to play chess?
-    To find out, I train a chess-playing transformer from scratch,
+    I train a chess-playing transformer from scratch,
     then take it apart to see how it thinks.
   links:
     - label: "Findings"

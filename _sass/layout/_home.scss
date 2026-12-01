@@ -109,6 +109,13 @@
   margin-top: 3.5rem;
 }
 
+/* Homepage only: a hairline between the intro, Selected Work and Writing. */
+#main.home .home-section {
+  margin-top: 2.5rem;
+  padding-top: 2.5rem;
+  border-top: 1px solid var(--rule);
+}
+
 .home-section__header {
   display: flex;
   align-items: baseline;

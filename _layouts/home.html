@@ -3,7 +3,7 @@ layout: default
 ---
 {% comment %}
   Homepage: introduction (bio = this page's Markdown content), selected work
-  (from _data/selected_work.yml), and recent writing.
+  (from _data/selected_work.yml). Posts live on /blog/, linked from the masthead.
 {% endcomment %}
 {% include base_path %}
 {% assign author = site.author %}
@@ -52,20 +52,6 @@ layout: default
         </li>
       {% endfor %}
     </ul>
-  </section>
-  {% endif %}
-
-  {% if site.posts.size > 0 %}
-  <section class="home-section" aria-labelledby="writing">
-    <div class="home-section__header">
-      <h2 class="home-section__title" id="writing">Writing</h2>
-      <a class="home-section__more" href="{{ base_path }}/blog/">All posts &rarr;</a>
-    </div>
-    {% comment %} Research posts only (no `kind: other`). Those with `featured: true` take priority; otherwise the latest three. {% endcomment %}
-    {% assign research_posts = site.posts | where_exp: "post", "post.kind != 'other'" %}
-    {% assign featured_posts = research_posts | where: "featured", true %}
-    {% if featured_posts.size == 0 %}{% assign featured_posts = research_posts %}{% endif %}
-    {% include post-list.html posts=featured_posts excerpt=false limit=3 %}
   </section>
   {% endif %}
 </main>
