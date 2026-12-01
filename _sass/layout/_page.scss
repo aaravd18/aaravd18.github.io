@@ -229,14 +229,6 @@
     overflow-x: auto;
   }
 
-  p code,
-  li code {
-    padding: 0.15rem 0.4rem;
-    border: 1px solid var(--global-border-color);
-    border-radius: $border-radius;
-    background: var(--global-code-background-color);
-  }
-
   img {
     display: block;
     margin: 1.7rem auto;

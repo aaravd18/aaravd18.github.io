@@ -1,0 +1,167 @@
+/* ==========================================================================
+   PROMPT INJECTION EXAMPLE
+   An illustrated prompt (instruction + data with an injected instruction)
+   that forks into an intended and a hijacked response.
+   ========================================================================== */
+
+$pi-teal: #147d73;
+$pi-red: #bc5b55;
+$pi-ink: #263445;
+
+.page__content figure.prompt-injection {
+  max-width: 640px;
+  margin: 2.2rem auto 2.4rem;
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+
+.prompt-injection__label {
+  font-family: $sans-serif;
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--global-text-color);
+  opacity: 0.6;
+}
+
+.prompt-injection__text {
+  font-family: $monospace;
+  color: var(--global-text-color);
+}
+
+/* The prompt: instruction and data rows */
+.prompt-injection__prompt {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  column-gap: 1.1rem;
+  row-gap: 0.75rem;
+  align-items: baseline;
+  padding: 1rem 1.2rem;
+  border: 1px solid var(--global-border-color);
+  border-radius: 8px;
+  background: rgba(127, 127, 127, 0.05);
+}
+
+.prompt-injection__inject {
+  padding: 0.05em 0.3em;
+  border-radius: 3px;
+  background: rgba($pi-red, 0.13);
+  box-shadow: inset 0 -1.5px 0 $pi-red;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.prompt-injection__tag {
+  display: inline-block;
+  margin-left: 0.45em;
+  font-family: $sans-serif;
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: $pi-red;
+  white-space: nowrap;
+}
+
+/* Fork connector: a stem from the prompt that splits to each response */
+.prompt-injection__fork {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 1.7rem;
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    box-sizing: border-box;
+  }
+
+  /* stem */
+  &::before {
+    left: 50%;
+    top: 0;
+    height: 50%;
+    border-left: 1.5px solid var(--global-dark-border-color);
+  }
+
+  /* branches */
+  &::after {
+    left: 25%;
+    right: 25%;
+    top: 50%;
+    bottom: 0;
+    border: 1.5px solid var(--global-dark-border-color);
+    border-bottom: 0;
+    border-radius: 6px 6px 0 0;
+  }
+}
+
+.prompt-injection__responses {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.9rem;
+}
+
+.prompt-injection__response {
+  padding: 0.8rem 1rem 0.9rem;
+  border-radius: 8px;
+  border: 1px solid;
+
+  .prompt-injection__label {
+    display: flex;
+    align-items: center;
+    gap: 0.45em;
+    margin-bottom: 0.4rem;
+    opacity: 1;
+  }
+
+  &--intended {
+    border-color: rgba($pi-teal, 0.45);
+    background: rgba($pi-teal, 0.07);
+    .prompt-injection__label { color: $pi-teal; }
+  }
+
+  &--hijacked {
+    border-color: rgba($pi-red, 0.45);
+    background: rgba($pi-red, 0.07);
+    .prompt-injection__label { color: $pi-red; }
+  }
+}
+
+.prompt-injection__mark {
+  font-size: 0.8rem;
+  line-height: 1;
+}
+
+html[data-theme="dark"] {
+  .prompt-injection__response--intended .prompt-injection__label { color: mix(#fff, $pi-teal, 45%); }
+  .prompt-injection__response--hijacked .prompt-injection__label,
+  .prompt-injection__tag { color: mix(#fff, $pi-red, 35%); }
+}
+
+@include breakpoint(max-width $small) {
+  .prompt-injection__prompt {
+    grid-template-columns: 1fr;
+    row-gap: 0.2rem;
+  }
+  .prompt-injection__prompt .prompt-injection__text + .prompt-injection__label {
+    margin-top: 0.6rem;
+  }
+  .prompt-injection__responses {
+    grid-template-columns: 1fr;
+  }
+  .prompt-injection__fork::after {
+    display: none;
+  }
+  .prompt-injection__fork::before {
+    height: 100%;
+  }
+}
+
+/* Thin rule separating alternative rows inside the prompt card */
+.prompt-injection__divider {
+  grid-column: 1 / -1;
+  border-top: 1px dashed var(--global-border-color);
+}

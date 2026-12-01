@@ -2,6 +2,7 @@
 title: "On Reward Functions That Don't Behave"
 date: 2026-03-09
 permalink: /posts/art-of-the-reward-function/
+kind: other
 excerpt_text: |
   The good news: your optimizer is working
   
@@ -9,11 +10,9 @@ excerpt_text: |
 header:
   image: /images/reward_function_header.png
 ---
-In my [previous post](/posts/sft_vs_rl/), I used my poker research to illustrate the
-relationship between supervised fine-tuning and reinforcement learning. SFT establishes a behavior, and RL optimizes it.
+At Berkeley AI Research, my team and I have been training a 3B-parameter LLM to play exploitative poker. Supervised fine-tuning taught it to produce valid, solver-compatible outputs. The next step was reinforcement learning, to make its decisions actually good.
 
-Once we moved into the RL phase, a different problem came into focus. If RL is supposed
-to improve the model's decisions, the obvious question is: improve according to what criteria?
+That raises the obvious question: good according to what?
 
 In RL, that answer is the reward function.
 

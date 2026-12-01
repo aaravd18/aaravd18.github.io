@@ -3,9 +3,10 @@
     posts   – array of posts to show (required)
     limit   – maximum number of posts (optional)
     excerpt – true to show each post's excerpt_text under the title
+    class   – extra classes for the list, e.g. "post-list--featured" (optional)
 {% endcomment %}
 {% include base_path %}
-<ol class="post-list{% if include.excerpt %} post-list--full{% endif %}">
+<ol class="post-list{% if include.excerpt %} post-list--full{% endif %}{% if include.class %} {{ include.class }}{% endif %}">
   {% for post in include.posts limit: include.limit %}
     <li class="post-list__item">
       <time class="post-list__date" datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%b %-d, %Y" }}</time>

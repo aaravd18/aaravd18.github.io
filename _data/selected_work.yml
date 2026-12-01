@@ -6,7 +6,20 @@
 #   description: one or two sentences, Markdown allowed
 #   links:       list of { label, url }; internal URLs start with "/"
 
-- title: "Reverse engineering a chess transformer"
+- title: "The Anatomy of a Secure LLM"
+  url: /posts/expert-that-didnt-steer/
+  label: "Post-Training"
+  description: >-
+    Can a model learn to resist prompt injection without changing any of its weights?
+    I add a single security expert to a frozen mixture-of-experts model. It beats LoRA
+    with fewer trainable parameters, but works differently than I expected.
+  links:
+    - label: "Writeup"
+      url: /posts/expert-that-didnt-steer/
+    - label: "Code"
+      url: https://github.com/aaravd18/moe-injection-interp
+
+- title: "Reverse Engineering a Chess Transformer"
   url: /posts/transformer-chess-2/
   label: "Interpretability"
   description: >-
@@ -21,7 +34,7 @@
     - label: "Code"
       url: https://github.com/aaravd18/transformer-chess
 
-- title: "A 16MB language model on a Raspberry Pi"
+- title: "A 16MB Language Model on a Raspberry Pi"
   label: "Model Efficiency"
   description: >-
     I pretrained a 16MB language model, and got it running on a $30 Raspberry Pi with no GPU.
@@ -30,14 +43,3 @@
       url: /posts/16mb-lm-on-pi/
     - label: "Code"
       url: https://github.com/aaravd18/golf-model
-
-- title: "Teaching an LLM to play exploitative poker"
-  label: "Post-Training"
-  description: >-
-    At Berkeley AI Research, my team and I trained a 3B-parameter model to leverage
-    a poker solver and exploit its opponents' biases. Below are my reflections.
-  links:
-    - label: "SFT and RL in Post Training"
-      url: /posts/sft_vs_rl/
-    - label: "On Reward Functions That Don't Behave"
-      url: /posts/art-of-the-reward-function/

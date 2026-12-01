@@ -2,6 +2,7 @@
 title: 'What Are Young People For?'
 date: 2026-11-15
 permalink: /posts/what-are-young-people-for/
+kind: other
 excerpt_text: On "research taste", and what a fresh graduate can still bring to the table
 ---
 

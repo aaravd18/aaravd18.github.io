@@ -140,19 +140,11 @@ figcaption > code,
 li > code,
 p > code,
 td > code {
-  color: var(--global-code-text-color);
-  padding-top: 0.1rem;
-  padding-bottom: 0.1rem;
-  font-size: $type-size-6;
-  background: var(--global-code-background-color);
-  border: 1px solid var(--global-thead-color);
-  border-radius: $border-radius;
-  box-shadow: $box-shadow;
-
-  &:before, &:after {
-    letter-spacing: -0.2em;
-    content: "\00a0"; /* non-breaking space*/
-  }
+  color: inherit;
+  padding: 0.1em 0.35em;
+  font-size: 0.88em;
+  background: rgba(127, 127, 127, 0.12);
+  border-radius: 4px;
 }
 
 a > code {

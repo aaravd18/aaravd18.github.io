@@ -61,9 +61,10 @@ layout: default
       <h2 class="home-section__title" id="writing">Writing</h2>
       <a class="home-section__more" href="{{ base_path }}/blog/">All posts &rarr;</a>
     </div>
-    {% comment %} Posts with `featured: true` in their front matter take priority; otherwise the latest three. {% endcomment %}
-    {% assign featured_posts = site.posts | where: "featured", true %}
-    {% if featured_posts.size == 0 %}{% assign featured_posts = site.posts %}{% endif %}
+    {% comment %} Research posts only (no `kind: other`). Those with `featured: true` take priority; otherwise the latest three. {% endcomment %}
+    {% assign research_posts = site.posts | where_exp: "post", "post.kind != 'other'" %}
+    {% assign featured_posts = research_posts | where: "featured", true %}
+    {% if featured_posts.size == 0 %}{% assign featured_posts = research_posts %}{% endif %}
     {% include post-list.html posts=featured_posts excerpt=false limit=3 %}
   </section>
   {% endif %}

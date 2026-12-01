@@ -2,10 +2,24 @@
 layout: archive
 permalink: /blog/
 title: "Writing"
-subtitle: "A collection of technical writeups and miscellaneous thoughts"
+subtitle: "Research and other questionable uses of free time"
 author_profile: false
 redirect_from:
   - /wordpress/blog-posts/
 ---
 
-{% include post-list.html posts=site.posts excerpt=true %}
+{% comment %} Posts with `kind: other` go under Other Writings; everything else is Research. {% endcomment %}
+{% assign other = site.posts | where: "kind", "other" %}
+{% assign research = site.posts | where_exp: "post", "post.kind != 'other'" %}
+
+<section class="home-section blog-section--research" aria-labelledby="research">
+  <h2 class="home-section__title" id="research">Research</h2>
+  {% include post-list.html posts=research excerpt=true class="post-list--featured" %}
+</section>
+
+{% if other.size > 0 %}
+<section class="home-section blog-section--other" aria-labelledby="other-writings">
+  <h2 class="home-section__title" id="other-writings">Other Writings</h2>
+  {% include post-list.html posts=other %}
+</section>
+{% endif %}
