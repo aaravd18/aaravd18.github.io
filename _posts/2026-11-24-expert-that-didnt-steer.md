@@ -1,16 +1,20 @@
 ---
 title: "The Anatomy of a Secure LLM"
 date: 2026-11-24
-permalink: /posts/expert-that-didnt-steer/
+permalink: /posts/anatomy-of-a-secure-llm/
+redirect_from:
+  - /posts/expert-that-didnt-steer/
 excerpt_text: How do MoE models learn to resist prompt injection?
 ---
 
 <div class="tldr" markdown="1">
-**Key Findings**
+**TL;DR**
 
 - A dedicated security expert, added to a frozen MoE model, resists prompt injection better than LoRA with fewer trainable parameters.&nbsp;<a class="tldr__link" href="#can-a-frozen-model-learn-security-through-one-new-expert" aria-label="Jump to section">→</a>
 - With no training at all, steering along a direction found by a linear probe makes the model obey fewer injections without hurting clean task performance.&nbsp;<a class="tldr__link" href="#is-there-a-direction-that-controls-whether-the-model-obeys" aria-label="Jump to section">→</a>
 - Training doesn't learn to steer along this direction. Instead, the security expert does almost all its work in layers 4–7, and only during prefill: it can be switched off during decoding with almost no loss of protection.&nbsp;<a class="tldr__link" href="#if-it-doesnt-steer-where-does-it-act" aria-label="Jump to section">→</a>
+
+<p class="tldr__resources"><a href="https://github.com/aaravd18/moe-injection-interp">Code on GitHub</a></p>
 </div>
 
 ## Introduction
@@ -217,7 +221,7 @@ This builds on work on how safety training changes a model's internals. [Arditi 
 
 These results have clear limits. I study one small model family and six static (not adaptive) attacks, all with the same target string, judged by a single LLM. The mechanistic experiments use only 41–42 tasks, and the ablations are exploratory and on validation data. Restoring the base model's position along $$v$$ was tested on the shared expert only. Finally, linear probes can't prove a representation is absent, and my decomposition of the residual stream covers only the final prompt token.
 
-For reference, here is the [codebase](https://github.com/aaravd18/moe-injection-interp) and relevant [experimental logbooks](https://github.com/aaravd18/moe-injection-interp/tree/main/experiments/modal/logbooks).
+The code and experiment logbooks are on [GitHub](https://github.com/aaravd18/moe-injection-interp).
 
 ---
 

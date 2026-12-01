@@ -80,4 +80,4 @@ The model’s uneven capabilities actually make it especially interesting for in
 
 ## What's Next
 
-I've posted the full codebase and implementation details on [Github](https://github.com/aaravd18/transformer-chess). Following from the preview at the top, the next post uses some classic mechanistic interpretability techniques to open the model up and explore its internal representations of the game.
+I've posted the full codebase and implementation details on [GitHub](https://github.com/aaravd18/transformer-chess). Following from the preview at the top, the next post uses some classic mechanistic interpretability techniques to open the model up and explore its internal representations of the game.

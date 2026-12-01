@@ -7,13 +7,13 @@
 #   links:       list of { label, url }; internal URLs start with "/"
 
 - title: "The Anatomy of a Secure LLM"
-  url: /posts/expert-that-didnt-steer/
+  url: /posts/anatomy-of-a-secure-llm/
   label: "Post-Training"
   description: >-
     Can we leverage the modularity of MoEs to make LLMs more secure? I find that dedicated security experts outperform LoRA at a similar parameter budget and investigate why.
   links:
     - label: "Writeup"
-      url: /posts/expert-that-didnt-steer/
+      url: /posts/anatomy-of-a-secure-llm/
     - label: "Code"
       url: https://github.com/aaravd18/moe-injection-interp
 
