@@ -7,7 +7,7 @@ redirect_from:
   - /about.html
 ---
 
-Hey! I’m a computer science student at UC Berkeley interested in making neural networks more capable and less mysterious. My research has largely focused on post-training and mechanistic interpretability.
+Hey! I’m a computer science student at UC Berkeley interested in making neural networks more capable and less mysterious. Much of my research has focused on post-training and mechanistic interpretability.
 
 Most recently, I interned at Genesis Molecular AI, where I worked on post-training generative models for drug discovery. Before that, I applied machine learning to financial markets at ExodusPoint Capital Management, and worked on reinforcement learning at Berkeley AI Research (BAIR).
 
