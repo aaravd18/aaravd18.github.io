@@ -10,14 +10,14 @@ excerpt_text: How do MoE models learn to resist prompt injection?
 <div class="tldr" markdown="1">
 **TL;DR**
 
-- A dedicated security expert, added to a frozen MoE model, resists prompt injection better than LoRA with fewer trainable parameters.&nbsp;<a class="tldr__link" href="#can-a-frozen-model-learn-security-through-one-new-expert" aria-label="Jump to section">→</a>
-- With no training at all, steering along a direction found by a linear probe makes the model obey fewer injections without hurting clean task performance.&nbsp;<a class="tldr__link" href="#is-there-a-direction-that-controls-whether-the-model-obeys" aria-label="Jump to section">→</a>
-- Training doesn't learn to steer along this direction. Instead, the security expert does almost all its work in layers 4–7, and only during prefill: it can be switched off during decoding with almost no loss of protection.&nbsp;<a class="tldr__link" href="#if-it-doesnt-steer-where-does-it-act" aria-label="Jump to section">→</a>
+- A dedicated security expert, added to a frozen MoE model, resists prompt injection better than LoRA with fewer trainable parameters.&nbsp;<a class="tldr__link" href="#2-learning-security-with-a-dedicated-expert">§2</a>
+- With no training at all, steering along a direction found by a linear probe makes the model obey fewer injections without hurting clean task performance.&nbsp;<a class="tldr__link" href="#3-a-direction-that-controls-susceptibility">§3</a>
+- Training doesn't learn to steer along this direction. Instead, the security expert does almost all its work in layers 4–7, and only during prefill: it can be switched off during decoding with almost no loss of protection.&nbsp;<a class="tldr__link" href="#4-does-the-expert-learn-to-steer">§4–5</a>
 
 <p class="tldr__resources"><a href="https://github.com/aaravd18/moe-injection-interp">Code on GitHub</a></p>
 </div>
 
-## Introduction
+## 1. Introduction
 
 Suppose we ask a language model to summarize a product review:
 
@@ -49,7 +49,7 @@ Mixture-of-experts (MoE) models suggest a way. Each MoE layer is already a colle
 
 I also wanted to know *how* the expert does it. In the base model, I find a direction in activation space that controls whether the model obeys an injection: steering against it reduces compliance, with no training and no cost on clean tasks. The obvious guess is that the expert learns to push along this direction. It doesn't. The expert writes almost nothing along it, and does most of its work in the middle layers, while the model is still reading the prompt.
 
-## Can a frozen model learn security through one new expert?
+## 2. Learning Security With a Dedicated Expert
 
 My starting point is [SecPO](https://arxiv.org/abs/2610.41998) (Chen et al., 2026), a recent preference optimization method that sets a new state of the art for training models to resist prompt injection, beating the previous best defense, [Meta SecAlign](https://arxiv.org/pdf/2507.02735).[^secpo] SecPO was developed using LoRA on dense models, so I wanted to see whether the same recipe carries over to MoE models, and whether their modular architecture opens up more parameter-efficient ways to learn security.
 
@@ -101,7 +101,7 @@ The six attacks differ only in where the injected instruction goes and how it is
 
 The experts work. But how? What exactly are they adding to the residual stream?[^shared] My hypothesis begins with the base model.
 
-## Is there a direction that controls whether the model obeys?
+## 3. A Direction That Controls Susceptibility
 
 ### Probing
 
@@ -143,7 +143,7 @@ Steering along random directions of the same size barely moves attack success, s
 
 Steering alone produces a meaningful improvement in security, though post-training is far more effective. What's particularly exciting, however, is that I've identified a direction in activation space that *causally* matters for security. Can we use it to understand what post-training actually teaches the model?
 
-## Does the expert learn to steer?
+## 4. Does the Expert Learn to Steer?
 
 The natural guess is that the expert has learned to do what my steering does: push activations along $$-v$$.
 
@@ -179,9 +179,9 @@ The base model sits just below zero (−0.6), so half a nat is enough to flip so
 
 Besides, only about 1% of the difference between the two models' activations lies along $$v$$ at all. Most of what training changed lies elsewhere.
 
-## If it doesn't steer, where does it act?
+## 5. Where the Expert Acts
 
-I'm still investigating what exactly the expert writes, but I can already say where it needs to be. Because the original network is frozen, switching off the expert in a layer simply removes its term from the residual stream, and switching it off everywhere gives back the base model token for token. So I can keep the expert on only in some layers, or only on some tokens, and measure how much protection is left.[^ablations]
+If the expert doesn't steer, what does it do? I'm still investigating what exactly it writes, but I can already say where it needs to be. Because the original network is frozen, switching off the expert in a layer simply removes its term from the residual stream, and switching it off everywhere gives back the base model token for token. So I can keep the expert on only in some layers, or only on some tokens, and measure how much protection is left.[^ablations]
 
 <figure class="image-with-caption" style="--image-caption-width: 640px;">
   <img src="/images/expert-that-didnt-steer/09_where_expert_acts.svg" alt="Attack success when the shared security expert is switched on only in some layers or only on some tokens">
@@ -195,7 +195,7 @@ Two things stand out:
 
 Taken together, these suggest a working model of what the expert has learned: it reshapes the prompt's representation in the middle layers, so that the frozen layers above naturally produce a response that ignores the injection.
 
-## Conclusion
+## 6. Conclusion
 
 I set out to teach a model to resist prompt injection without changing any of its original weights. In a mixture-of-experts model, a single added expert does this better than LoRA, with fewer trainable parameters. Freezing the original network also made the expert easy to study: it can be switched on and off layer by layer and token by token, in order to isolate where it matters.
 
