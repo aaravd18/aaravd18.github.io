@@ -11,6 +11,4 @@ Hey! I’m a computer science student at UC Berkeley interested in making neural
 
 Most recently, I interned at Genesis Molecular AI, where I worked on post-training generative models for drug discovery. Before that, I applied machine learning to financial markets at ExodusPoint Capital Management, and worked on reinforcement learning at Berkeley AI Research (BAIR).
 
-Outside of computer science, I’m a lifelong soccer player and fan (Hala Madrid!). Having grown up across four different countries, I also love to travel and meet new people.
-
-If you're working on interesting problems in machine learning or building something ambitious, I'd love to hear from you!
+Outside of computer science, I’m a lifelong soccer player and fan (Hala Madrid!). Having grown up across four different countries, I also love to travel and meet new people, so feel free to reach out!
