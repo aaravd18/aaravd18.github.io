@@ -10,7 +10,7 @@
   url: /posts/anatomy-of-a-secure-llm/
   label: "Post-Training"
   description: >-
-    Can we leverage the modularity of MoEs to make LLMs more secure? I find that dedicated security experts outperform LoRA at a similar parameter budget and investigate why.
+    Can we leverage the modularity of MoEs to make LLMs more secure?
   links:
     - label: "Writeup"
       url: /posts/anatomy-of-a-secure-llm/
@@ -22,8 +22,6 @@
   label: "Interpretability"
   description: >-
     What does a neural network actually learn when it learns to play chess?
-    I train a chess-playing transformer from scratch,
-    then take it apart to see how it thinks.
   links:
     - label: "Findings"
       url: /posts/transformer-chess-2/
@@ -35,7 +33,7 @@
 - title: "A 16MB Language Model on a Raspberry Pi"
   label: "Model Efficiency"
   description: >-
-    I pretrained a 16MB language model, and got it running on a $30 Raspberry Pi with no GPU.
+    I pretrained a 16MB language model and got it running on a $30 Raspberry Pi.
   links:
     - label: "Writeup"
       url: /posts/16mb-lm-on-pi/
