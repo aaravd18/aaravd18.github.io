@@ -10,9 +10,9 @@ excerpt_text: How do MoE models learn to resist prompt injection?
 <div class="tldr" markdown="1">
 **TL;DR**
 
-- A dedicated security expert, added to a frozen MoE model, resists prompt injection better than LoRA with fewer trainable parameters.&nbsp;<a class="tldr__link" href="#2-learning-security-with-a-dedicated-expert">§2</a>
-- With no training at all, steering along a direction found by a linear probe makes the model obey fewer injections without hurting clean task performance.&nbsp;<a class="tldr__link" href="#3-a-direction-that-controls-susceptibility">§3</a>
-- Training doesn't learn to steer along this direction. Instead, the security expert does almost all its work in layers 4–7, and only during prefill: it can be switched off during decoding with almost no loss of protection.&nbsp;<a class="tldr__link" href="#4-does-the-expert-learn-to-steer">§4–5</a>
+- In an MoE language model, steering along a direction found by a linear probe reduces susceptibility to prompt injection without any additional training or loss in clean task performance.&nbsp;<a class="tldr__link" href="#3-a-direction-that-controls-susceptibility">§3</a>
+- Adding a dedicated security expert to the frozen model provides better protection than LoRA with fewer trainable parameters. Interestingly, the expert achieves this without learning to steer along the direction identified above.&nbsp;<a class="tldr__link" href="#2-learning-security-with-a-dedicated-expert">§2</a>
+- The security expert does almost all its work during prefill. It can be switched off entirely during decoding with almost no loss of protection, suggesting that it changes how the model processes instructions rather than suppressing undesirable responses during generation.&nbsp;<a class="tldr__link" href="#4-does-the-expert-learn-to-steer">§4–5</a>
 
 <p class="tldr__resources"><a href="https://github.com/aaravd18/moe-injection-interp">Code on GitHub</a></p>
 </div>
