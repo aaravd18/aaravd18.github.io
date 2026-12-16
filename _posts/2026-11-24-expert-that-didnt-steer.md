@@ -5,6 +5,8 @@ permalink: /posts/anatomy-of-a-secure-llm/
 redirect_from:
   - /posts/expert-that-didnt-steer/
 excerpt_text: How do MoE models learn to resist prompt injection?
+og_image: /images/expert-that-didnt-steer/social-card.png
+og_image_alt: Three parameter-efficient security architectures for a mixture-of-experts model
 ---
 
 <div class="tldr" markdown="1">

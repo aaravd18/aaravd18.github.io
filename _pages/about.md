@@ -2,6 +2,7 @@
 permalink: /
 layout: home
 author_profile: false
+hide_description: true # no description in link previews
 redirect_from: 
   - /about/
   - /about.html
