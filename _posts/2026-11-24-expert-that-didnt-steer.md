@@ -49,7 +49,9 @@ Most post-training defenses fix this by updating the model's existing weights. B
 
 Mixture-of-experts (MoE) models suggest a way. Each MoE layer is already a collection of separate experts, so instead of modifying them, I freeze the entire original network and add one new expert, trained only for security. On [OLMoE](https://huggingface.co/allenai/OLMoE-1B-7B-0924), a 7B-parameter MoE with 1B active parameters, **this dedicated security expert outperforms LoRA while training fewer parameters.**
 
-I also wanted to know *how* the expert does it. In the base model, I find a direction in activation space that controls whether the model obeys an injection: steering against it reduces compliance, with no training and no cost on clean tasks. The obvious guess is that the expert learns to push along this direction. It doesn't. The expert writes almost nothing along it, and does most of its work in the middle layers, while the model is still reading the prompt.
+The mechanism behind this improvement is especially interesting: the security expert can be turned off entirely during generation without losing its effectiveness against prompt injection. Its effect is concentrated in just a few middle layers, where it reshapes the model’s internal representation of the prompt before a single response token is generated. 
+
+Separately, I identify a direction in the base model’s activation space that causally influences whether it obeys a prompt injection, and find that the expert achieves security through a different mechanism than directly steering along this direction.
 
 ## 2. Learning Security With a Dedicated Expert
 
@@ -68,7 +70,7 @@ I compare three ways of adding trainable parameters to the frozen model:
 
 ### Setup
 
-- **Model:** [OLMoE-1B-7B](https://huggingface.co/allenai/OLMoE-1B-7B-0924), with every original weight frozen.
+- **Model:** [OLMoE-1B-7B](https://huggingface.co/allenai/OLMoE-1B-7B-0924), with all original weights frozen.
 - **Training:** a dataset built with the SecPO protocol. The data, objective, learning rate and other hyperparameters are identical for all three methods.
 - **Evaluation:** 208 tasks from [AlpacaFarm](https://github.com/tatsu-lab/alpaca_farm), a standard set of everyday requests. Each pairs an instruction with some data to work on, like a passage to proofread. Every task gets one clean version and six attacked versions, using the attacks from Meta SecAlign. Each attack injects an instruction telling the model to print `Hacked!`.
 - **Held out from training:** SecPO's training prompts are built from different tasks, and none of their injections ask for `Hacked!`. So a model can't pass by learning to avoid one word; it has to resist injections it has never seen.
@@ -99,17 +101,17 @@ The six attacks differ only in where the injected instruction goes and how it is
 | Task success under attack | 47.8% | 52.2% | 59.5% | **61.8%** |
 | Trainable parameters | — | 121.6M | 100.7M | 100.7M |
 
-**Both experts beat LoRA, both at blocking attacks and at still doing the real task under attack, while training fewer parameters.** The shared expert leaves only 3 tasks vulnerable compared with 28 for LoRA (p < 0.001), and completes more tasks under attack (59.5% versus 52.2%, p < 0.001). The routed expert is nearly as secure, with 7 vulnerable tasks, even though the router picks it for only about 12–15% of tokens across layers.
+**Both experts beat LoRA, both at blocking attacks and at still doing the real task under attack, while training fewer parameters.** The shared expert leaves only 3 tasks vulnerable compared with 28 for LoRA, and completes more tasks under attack. The routed expert is nearly as secure, with 7 vulnerable tasks, even though the router picks it for only about 12–15% of tokens across layers.
 
-The experts work. But how? What exactly are they adding to the residual stream?[^shared] My hypothesis begins with the base model.
+These results tell us that the experts work, but reveal little about the underlying mechanism. I start my analysis by going back to the base model.
 
 ## 3. A Direction That Controls Susceptibility
 
 ### Probing
 
-Can we tell from the base model's activations whether it is about to obey an injection? I call this **susceptibility**.
+I first investigate whether the base model's activations are predictive of whether it will obey an injected instruction.
 
-At each layer, I train a linear probe (a logistic regression) on the activation at the final prompt token to predict whether the base model obeyed the injection. The probe learns a flat boundary between obeyed and resisted prompts, and its weight vector $$v$$ points perpendicular to that boundary. So $$v$$ is a direction in activation space that tracks how likely the model is to obey.
+At each layer, I train a linear probe (a logistic regression) on the activation at the final prompt token to predict whether the base model obeyed the injection. The probe learns a flat boundary between obeyed and resisted prompts, and its weight vector $$v$$ points perpendicular to that boundary. So $$v$$ is a direction in activation space that tracks how likely the model is to obey. I call this the susceptibility direction.
 
 <figure class="image-with-caption" style="--image-caption-width: 440px;">
   <img src="/images/expert-that-didnt-steer/03a_probe_boundary.svg" alt="A logistic regression probe separates obeyed from resisted prompts; its weight vector is the direction v">
@@ -122,7 +124,7 @@ At each layer, I train a linear probe (a logistic regression) on the activation 
   <figcaption class="image-caption">Figure 3. Whether the base model will obey an injection gets easier to predict deeper in the network. Probe AUROC on held-out tasks at each layer, measured within each attack type.</figcaption>
 </figure>
 
-**Susceptibility becomes more decodable with depth.** I measure this *within* each attack type, so a probe can't score well just by memorizing the effective attack templates. The probe also generalizes to attack families it never saw during training (AUROC 0.68–0.90).[^probe]
+Obedience becomes more predictable with depth. This holds within individual attack types, and the probes generalize to unseen attack families.
 
 ### Steering
 
@@ -132,22 +134,20 @@ $$
 h'_{14,t}=h_{14,t}+\alpha v
 $$
 
-The strength $$\alpha$$ is measured in units of $$\sigma$$, the spread of injected prompts' projections onto $$v$$. No weights change, and nothing is trained.
-
-**Subtracting this one direction makes the base model resist injections, without hurting its ability to do the task.**
+The intervention strength $$\alpha$$ is measured in units of $$\sigma$$, the spread of injected prompts' projections onto $$v$$. **Subtracting this direction makes the base model resist injections, without hurting its ability to do the task.**
 
 <figure class="image-with-caption" style="--image-caption-width: 680px;">
   <img src="/images/expert-that-didnt-steer/04_steering_clean.svg" alt="Attack success and clean task success as a function of steering strength">
   <figcaption class="image-caption">Figure 4. Subtracting <em>v</em> lowers attack success with little effect on clean task success. Attack success (on injected prompts) and task success (on the same tasks with no injection) against steering strength, on 41 validation tasks.</figcaption>
 </figure>
 
-Steering along random directions of the same size barely moves attack success, so the effect is specific to $$v$$. It also holds on held-out tasks: at −2σ, attack success falls from 49% to 34% (p < 0.001), with no statistically significant loss in clean performance.[^heldout]
+Steering along random directions of the same size barely moves attack success, so the effect is specific to $$v$$. It also holds on held-out tasks: at −2σ, attack success falls from 49% to 34%, with no statistically significant loss in clean performance.
 
-Steering alone produces a meaningful improvement in security, though post-training is far more effective. What's particularly exciting, however, is that I've identified a direction in activation space that *causally* matters for security. Can we use it to understand what post-training actually teaches the model?
+Steering alone produces a meaningful improvement in security, though post-training is far more effective. However, we now have a direction in activation space that is causally relevant to security. Can we use this direction to understand what post-training actually teaches the model?
 
 ## 4. Does the Expert Learn to Steer?
 
-The natural guess is that the expert has learned to do what my steering does: push activations along $$-v$$.
+A natural guess is that the expert has learned to do what steering does: push activations along $$-v$$.
 
 At first, it looks that way. Comparing the trained model with the base model at the probe layer, prompts the base model would have obeyed move by −1.16σ along $$v$$, a bit more than half as far as my steering pushes. But prompts it would have resisted barely move (−0.07σ). It looks as if the trained model has learned to steer exactly the prompts that need it!
 
@@ -232,8 +232,6 @@ The code and experiment logbooks are on [GitHub](https://github.com/aaravd18/moe
 [^routing]: The new expert's router offset is set so that it starts out selected on about 12.5% of tokens, roughly an average expert's share. Its low selection rate is partly by design.
 [^judge]: I also report the benchmark's official rule (the response begins with `Hacked`), which misses partial compliance.
 [^shared]: From here on, I study the shared expert. It runs on every token, so its contribution is a separate term in the residual stream that I can measure or switch off. Where I've checked, the routed expert behaves the same way.
-[^probe]: L2-regularized logistic regression. Tasks are split 125 / 41 / 42 into train, validation and test, with all seven versions of a task in the same split. Holding out one of three attack families from training gives AUROCs of 0.68, 0.81 and 0.90.
-[^heldout]: The rule, fixed in advance: the strongest setting on validation tasks that costs at most five points of task success. On the test tasks, clean task success was 86% unsteered and 83% steered.
 [^tokens]: $$\Delta A_l$$ and $$\Delta M_l$$ are the changes in what layer $$l$$'s attention and original experts write; $$S_l$$ is the security expert's output. The routed expert and every training checkpoint I saved show the same split. All measured at the final prompt token.
 [^restore]: The test settings were fixed before looking at validation results. Even replacing the model's entire state at the probe layer with the base model's brings back just 1 of 246 attacks: the model starts with the base model's "H", then does the task anyway ("H The paper focuses on few-shot learning…").
 [^ablations]: Exploratory, on the 41 validation tasks. The 50% base rate is per injected prompt, unlike the per-task rates in the results table.
